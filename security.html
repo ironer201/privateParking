@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spacico — Security</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --color-accent-rfid: #0f9d58;
+      --color-accent-alert: #ff3b30;
+      --color-alert-soft: rgba(255, 59, 48, 0.15);
+    }
+
+    .navbar {
+      border-bottom: 1px solid transparent;
+    }
+
+    .nav-link--active {
+      color: var(--color-text-heading);
+    }
+
+    .nav-link--active::after {
+      width: 100%;
+    }
+
+    /* Hero */
+    .security-hero {
+      position: relative;
+      isolation: isolate;
+      padding: 5rem 1.5rem;
+      text-align: center;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 30% 20%, rgba(15, 157, 88, 0.12), transparent 50%),
+        radial-gradient(ellipse at 70% 80%, rgba(255, 59, 48, 0.08), transparent 50%);
+    }
+
+    .security-hero::before {
+      content: '';
+      position: absolute;
+      inset: -30%;
+      z-index: -1;
+      background-image:
+        linear-gradient(rgba(15, 157, 88, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(15, 157, 88, 0.05) 1px, transparent 1px);
+      background-size: 60px 60px;
+      animation: gridMove 20s linear infinite;
+      mask-image: radial-gradient(circle at 50% 40%, rgba(0, 0, 0, 0.6), transparent 70%);
+    }
+
+    .security-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--color-badge-bg);
+      color: var(--color-accent-rfid);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 6px 18px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 1.5rem;
+      letter-spacing: 0.05em;
+      animation: fadeUp 0.6s ease 0.1s both, badgeGlow 4s ease-in-out infinite;
+    }
+
+    .security-badge::before {
+      content: '';
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--color-accent-rfid);
+      animation: pulseDot 1.5s ease-in-out infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    .security-hero h1 {
+      font-size: 3.2rem;
+      font-weight: 800;
+      line-height: 1.15;
+      color: var(--color-text-heading);
+      letter-spacing: -0.02em;
+      margin-bottom: 1rem;
+      animation: fadeUp 0.6s ease 0.2s both;
+    }
+
+    .security-hero h1 span {
+      background: linear-gradient(135deg, var(--color-accent-rfid), #44c57f);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .security-hero p {
+      font-size: 1.1rem;
+      max-width: 620px;
+      margin: 0 auto 2rem;
+      color: var(--color-text-body);
+      animation: fadeUp 0.6s ease 0.3s both;
+    }
+
+    /* Shield Animation */
+    .shield-container {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 2rem;
+      animation: fadeUp 0.6s ease 0.15s both;
+    }
+
+    .shield-icon {
+      width: 80px;
+      height: 80px;
+      animation: shieldFloat 3s ease-in-out infinite;
+      filter: drop-shadow(0 0 20px rgba(15, 157, 88, 0.3));
+    }
+
+    @keyframes shieldFloat {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-10px) scale(1.05); }
+    }
+
+    /* Security Grid */
+    .security-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      padding: 4rem 1.5rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .security-card {
+      background: var(--color-surface-white);
+      border-radius: var(--radius-card);
+      border: var(--border-subtle);
+      padding: 2.5rem 2rem;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.4s ease, box-shadow 0.4s ease;
+    }
+
+    .security-card:hover {
+      transform: translateY(-6px);
+    }
+
+    .security-card--rfid {
+      border-color: rgba(15, 157, 88, 0.25);
+    }
+
+    .security-card--rfid:hover {
+      box-shadow: 0 20px 50px rgba(15, 157, 88, 0.12);
+    }
+
+    .security-card--alert {
+      border-color: rgba(255, 59, 48, 0.2);
+    }
+
+    .security-card--alert:hover {
+      box-shadow: 0 20px 50px rgba(255, 59, 48, 0.1);
+    }
+
+    .security-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .security-card--rfid::before {
+      background: radial-gradient(circle at 30% 20%, rgba(15, 157, 88, 0.1), transparent 60%);
+    }
+
+    .security-card--alert::before {
+      background: radial-gradient(circle at 70% 30%, rgba(255, 59, 48, 0.08), transparent 60%);
+    }
+
+    .security-card:hover::before {
+      opacity: 1;
+    }
+
+    .security-card-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+      position: relative;
+    }
+
+    .security-card--rfid .security-card-icon {
+      background: rgba(15, 157, 88, 0.12);
+      animation: iconBob 2.6s ease-in-out infinite;
+    }
+
+    .security-card--alert .security-card-icon {
+      background: rgba(255, 59, 48, 0.12);
+      animation: iconBob 2.6s ease-in-out infinite 0.3s;
+    }
+
+    .security-card h2 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--color-text-heading);
+      margin-bottom: 0.75rem;
+      position: relative;
+    }
+
+    .security-card p {
+      font-size: 0.95rem;
+      line-height: 1.7;
+      color: var(--color-text-body);
+      position: relative;
+    }
+
+    /* Feature list inside cards */
+    .security-features {
+      list-style: none;
+      margin-top: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      position: relative;
+    }
+
+    .security-features li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.9rem;
+      color: var(--color-text-body);
+      line-height: 1.5;
+    }
+
+    .security-features li svg {
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    /* Wave / signal animation for RFID */
+    .rfid-wave {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      margin: 1.5rem 0 0.5rem;
+      position: relative;
+    }
+
+    .rfid-wave span {
+      width: 6px;
+      height: 20px;
+      background: var(--color-accent-rfid);
+      border-radius: 3px;
+      animation: waveRfid 1.2s ease-in-out infinite;
+    }
+
+    .rfid-wave span:nth-child(2) {
+      animation-delay: 0.15s;
+      height: 32px;
+    }
+
+    .rfid-wave span:nth-child(3) {
+      animation-delay: 0.3s;
+      height: 26px;
+    }
+
+    .rfid-wave span:nth-child(4) {
+      animation-delay: 0.45s;
+      height: 32px;
+    }
+
+    .rfid-wave span:nth-child(5) {
+      animation-delay: 0.6s;
+      height: 20px;
+    }
+
+    @keyframes waveRfid {
+      0%, 100% { transform: scaleY(0.5); opacity: 0.4; }
+      50% { transform: scaleY(1); opacity: 1; }
+    }
+
+    /* Alert pulse animation */
+    .alert-pulse {
+      display: flex;
+      justify-content: center;
+      margin: 1.5rem 0 0.5rem;
+    }
+
+    .alert-pulse-ring {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      border: 3px solid var(--color-accent-alert);
+      position: relative;
+    }
+
+    .alert-pulse-ring::before {
+      content: '';
+      position: absolute;
+      inset: -8px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 59, 48, 0.3);
+      animation: alertRing 1.8s ease-out infinite;
+    }
+
+    .alert-pulse-ring::after {
+      content: '';
+      position: absolute;
+      inset: -18px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 59, 48, 0.15);
+      animation: alertRing 1.8s ease-out infinite 0.3s;
+    }
+
+    @keyframes alertRing {
+      0% { transform: scale(0.8); opacity: 1; }
+      100% { transform: scale(1.5); opacity: 0; }
+    }
+
+    .alert-pulse-ring svg {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 1;
+    }
+
+    /* How It Works */
+    .how-it-works {
+      padding: 4rem 1.5rem 5rem;
+      text-align: center;
+    }
+
+    .how-it-works h2 {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--color-text-heading);
+      margin-bottom: 0.75rem;
+    }
+
+    .how-it-works > p {
+      max-width: 560px;
+      margin: 0 auto 3rem;
+      color: var(--color-body);
+    }
+
+    .steps-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .step-item {
+      text-align: center;
+      padding: 2rem 1.5rem;
+      background: var(--color-surface-white);
+      border-radius: var(--radius-card);
+      border: var(--border-subtle);
+      transition: transform 0.3s ease;
+    }
+
+    .step-item:hover {
+      transform: translateY(-4px);
+    }
+
+    .step-number-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(15, 157, 88, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1rem;
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--color-accent-rfid);
+    }
+
+    .step-item h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--color-text-heading);
+      margin-bottom: 0.5rem;
+    }
+
+    .step-item p {
+      font-size: 0.88rem;
+      color: var(--color-text-body);
+      line-height: 1.6;
+    }
+
+    /* Responsive */
+    @media (max-width: 800px) {
+      .security-hero h1 {
+        font-size: 2.2rem;
+      }
+
+      .security-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .steps-row {
+        grid-template-columns: 1fr;
+        max-width: 400px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .security-hero h1 {
+        font-size: 1.8rem;
+      }
+
+      .security-hero {
+        padding: 3rem 1rem;
+      }
+
+      .security-card {
+        padding: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="container navbar-inner">
+      <div class="brand">
+        <img src="pic/logo-removebg-preview.png" alt="Spacico" class="brand-logo" />
+        <span class="brand-text">Spacico</span>
+      </div>
+      <ul class="nav-links">
+        <li><a href="index.html" class="nav-link">Home</a></li>
+        <li><a href="#" class="nav-link nav-link--active">Security</a></li>
+        <li><a href="contact.html" class="nav-link nav-link--contact">Contact</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="security-hero">
+    <div class="shield-container">
+      <svg class="shield-icon" viewBox="0 0 80 96" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M40 4L6 18v28c0 28 14.5 42.5 34 46 19.5-3.5 34-18 34-46V18L40 4z" fill="rgba(15,157,88,0.1)" stroke="#0f9d58" stroke-width="3"/>
+        <path d="M32 48l6 6 12-12" stroke="#0f9d58" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="security-badge">Trusted Protection</div>
+    <h1>Security you can <span>park with confidence.</span></h1>
+    <p>Spacico combines RFID authentication with real-time intrusion alerts to keep every parking event secure and auditable.</p>
+  </section>
+
+  <!-- Security Grid -->
+  <div class="security-grid">
+    <!-- RFID Card -->
+    <div class="security-card security-card--rfid">
+      <div class="security-card-icon">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="4" y="8" width="16" height="12" rx="2" stroke="#0f9d58" stroke-width="1.8"/>
+          <path d="M9 8V5a3 3 0 016 0v3" stroke="#0f9d58" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="12" cy="14" r="2" fill="#0f9d58"/>
+        </svg>
+      </div>
+      <h2>RFID Secure Access</h2>
+      <p>Every vehicle is authenticated through encrypted RFID tags before entry is granted. No tag, no access.</p>
+      <ul class="security-features">
+        <li>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle cx="8" cy="8" r="6" stroke="#0f9d58" stroke-width="1.2"/>
+            <path d="M5.5 8.5L7 10l3.5-4" stroke="#0f9d58" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Encrypted RFID tag validation at every entry point
+        </li>
+        <li>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle cx="8" cy="8" r="6" stroke="#0f9d58" stroke-width="1.2"/>
+            <path d="M5.5 8.5L7 10l3.5-4" stroke="#0f9d58" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Role-based permissions per vehicle and time window
+        </li>
+        <li>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle cx="8" cy="8" r="6" stroke="#0f9d58" stroke-width="1.2"/>
+            <path d="M5.5 8.5L7 10l3.5-4" stroke="#0f9d58" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Tamper-resistant tags with unique identifiers
+        </li>
+      </ul>
+      <div class="rfid-wave">
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+    </div>
+
+    <!-- Alert Card -->
+    <div class="security-card security-card--alert">
+      <div class="security-card-icon">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 3L2 19h20L12 3z" stroke="#ff3b30" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M12 9v4" stroke="#ff3b30" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="12" cy="16" r="0.8" fill="#ff3b30"/>
+        </svg>
+      </div>
+      <h2>Unauthorized Alert System</h2>
+      <p>If an unrecognized RFID tag or suspicious activity is detected, the system instantly notifies the property owner.</p>
+      <ul class="security-features">
+        <li>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle cx="8" cy="8" r="6" stroke="#ff3b30" stroke-width="1.2"/>
+            <path d="M5.5 8.5L7 10l3.5-4" stroke="#ff3b30" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Real-time push alerts on unauthorized access attempts
+        </li>
+        <li>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle cx="8" cy="8" r="6" stroke="#ff3b30" stroke-width="1.2"/>
+            <path d="M5.5 8.5L7 10l3.5-4" stroke="#ff3b30" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Instant notification to the registered property admin
+        </li>
+        <li>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle cx="8" cy="8" r="6" stroke="#ff3b30" stroke-width="1.2"/>
+            <path d="M5.5 8.5L7 10l3.5-4" stroke="#ff3b30" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Full event log with timestamp and vehicle data
+        </li>
+      </ul>
+      <div class="alert-pulse">
+        <div class="alert-pulse-ring">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 3L2 19h20L12 3z" fill="#ff3b30" stroke="#ff3b30" stroke-width="1.5" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- How It Works -->
+  <section class="how-it-works">
+    <h2>How security works</h2>
+    <p>From tag scan to alert — every layer is designed to keep private parking secure.</p>
+    <div class="steps-row">
+      <div class="step-item">
+        <div class="step-number-circle">1</div>
+        <h3>Tag scanned at gate</h3>
+        <p>Vehicle approaches the entry point and the RFID tag is read by the overhead scanner.</p>
+      </div>
+      <div class="step-item">
+        <div class="step-number-circle">2</div>
+        <h3>Identity verified</h3>
+        <p>Spacico checks the tag against allowed members, vehicles, and time windows in real time.</p>
+      </div>
+      <div class="step-item">
+        <div class="step-number-circle">3</div>
+        <h3>Alert if unauthorized</h3>
+        <p>If the tag does not match any approved record, the admin is notified immediately via push alert.</p>
+      </div>
+    </div>
+  </section>
+
+</body>
+</html>
